@@ -79,7 +79,7 @@ const config = [
             "packages/*/generated/**/*",
         ],
     },
-
+    
     //Add any custom rules we want to ESLint.
     {
         rules: {
@@ -97,6 +97,65 @@ const config = [
 
                     //Likewise, don't trigger when an error is caught but not itself used.
                     caughtErrors: "none",
+                },
+            ],
+
+            //Import types consistently.
+            "@typescript-eslint/consistent-type-imports": [
+                "error",
+                {
+                    //Makes type imports next to the type.
+                    fixStyle: "inline-type-imports",
+                },
+            ],
+
+            //Maintain a consistent naming convention.
+            //Add comment "// eslint-disable-next-line @typescript-eslint/naming-convention"
+            //above any lines that really do need to break naming conventions.
+            "@typescript-eslint/naming-convention": [
+                "error",
+
+                //Use the default options for most cases.
+                {
+                    selector: "default",
+                    format: ["camelCase"],
+                    leadingUnderscore: "allow",
+                    trailingUnderscore: "allow",
+                },
+                {
+                    selector: "import",
+                    format: ["camelCase", "PascalCase"],
+                },
+                {
+                    selector: "variable",
+                    format: ["camelCase", "UPPER_CASE"],
+                    leadingUnderscore: "allow",
+                    trailingUnderscore: "allow",
+                },
+                {
+                    selector: "typeLike",
+                    format: ["PascalCase"],
+                },
+
+                //Customizes how to operate on enums,
+                //where the default rules break with convention.
+                {
+                    "selector": "enumMember",
+                    "format": ["PascalCase"]
+                },
+
+                //Customizes how to operate on properties.
+                //Makes it so any properties that cannot exist without quotes
+                //are ignored.
+                {
+                    //Target property names.
+                    selector: "property",
+
+                    //Target anything that requires quotes.
+                    modifiers: ["requiresQuotes"],
+
+                    //We don't care about the format.
+                    format: null,
                 },
             ],
         },

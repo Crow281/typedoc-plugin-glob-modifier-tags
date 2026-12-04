@@ -50,8 +50,11 @@ const config = {
         global: {},
         //Third party library this is a plugin for in the first place.
         typedoc: {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
             ObjectDeclarationOption:
                 "https://typedoc.org/api/interfaces/ObjectDeclarationOption.html",
+
+            // eslint-disable-next-line @typescript-eslint/naming-convention
             ReflectionKind: "https://typedoc.org/api/enums/ReflectionKind.html",
         },
     },
