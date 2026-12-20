@@ -23,12 +23,19 @@
  */
 import type { MustacheValue } from "./MustacheValue.ts";
 import type { TemplateOptions } from "./TemplateOptions.ts";
-import { access, mkdir, readFile, readdir, writeFile } from "fs/promises";
+import {
+    access,
+    copyFile,
+    mkdir,
+    readFile,
+    readdir,
+    writeFile,
+} from "fs/promises";
 import Mustache from "mustache";
 import { dirname, join, relative, resolve } from "path";
 import { stdin, stdout } from "process";
-import { createInterface } from "readline/promises";
 import type { Interface } from "readline/promises";
+import { createInterface } from "readline/promises";
 import { fileURLToPath } from "url";
 
 /**
@@ -58,6 +65,21 @@ const WORKSPACE_PATH: string = resolve(
         //Get the URL to the package directory,
         //relative to this script.
         new URL("../../../packages", import.meta.url),
+    ),
+);
+
+/**
+ * Absolute path to the folder of the monorepo.
+ *
+ * Path is set to its location relative to where this script is expected to be.
+ */
+const MONOREPO_PATH: string = resolve(
+    //Convert the URL to a file path.
+    //Resolve up above will convert this to an absolute URL
+    fileURLToPath(
+        //Get the URL to the package directory,
+        //relative to this script.
+        new URL("../../../", import.meta.url),
     ),
 );
 
@@ -99,7 +121,6 @@ async function writeTemplate(
 
     //Fill in the template.
     const renderedText: string = Mustache.render(templateText, view);
-    //const filledText: string = replaceMustaches(templateText, tagToValue);
 
     //Ensure that the new file's folder exists.
     await mkdir(
@@ -207,6 +228,40 @@ async function addNewPackage(
 
     //Wait for all the promises to complete.
     await Promise.all(promises);
+}
+
+/**
+ * Copies whatever license is at the root of the monorepo to the new package.
+ * @param unscopedPackageName
+ * Name of the package, WITHOUT the parent scope (if any).
+ * For example, the unscoped package name of
+ * (scope/some-package) would be "some-package".
+ * @returns
+ * Promise representing the operation.
+ */
+async function copyLicense(unscopedPackageName: string): Promise<void> {
+    //Path monorepo license is expected to be at.
+    const licenseFilePath: string = join(MONOREPO_PATH, "LICENSE");
+
+    try {
+        //Check if license file exists.
+        await access(licenseFilePath);
+
+        //If accessing it failed.
+    } catch (error) {
+        //Then there is no license file to copy.
+        return;
+    }
+
+    //Get the folder to output to.
+    const destinationDirPath: string =
+        getUnscopedPackagePath(unscopedPackageName);
+
+    //Calculate file to copy to.
+    const destinationFilePath: string = join(destinationDirPath, "LICENSE");
+
+    //Copy file over.
+    await copyFile(licenseFilePath, destinationFilePath);
 }
 
 /**
@@ -370,6 +425,9 @@ async function run(): Promise<void> {
 
     //Now create the template.
     await addNewPackage(npmPackageNameUnscopedString, addPackageView);
+
+    //Copy license agreement into package.
+    await copyLicense(npmPackageNameUnscopedString);
 
     //Tell user we are done.
     consoleInterface.write("Finished!\n");

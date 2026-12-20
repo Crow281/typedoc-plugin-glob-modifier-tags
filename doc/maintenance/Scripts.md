@@ -43,6 +43,31 @@ If one of your files is conducting a valid import in a way that
 knip does not recognize, then you can add it to config property
 ignoreUnresolved.
 
+## Generate
+
+Parent script to run all monorepo level generation scripts.
+
+```Console
+npm run generate
+```
+
+### Generate - License
+
+The following script uses
+[generate-license-file](https://www.npmjs.com/package/generate-license-file)
+to scan the dependencies of each package in your monorepo and
+create a file,
+"{project}/packages/*/THIRD-PARTY-LICENSES",
+aggregating all of their licenses:
+
+```Console
+npm run generate:license
+```
+
+If you are bundling anything, then you should
+run this script every time you are about to publish
+to ensure it all gets properly attributed.
+
 ## Typecheck
 
 The following script verifies that all TypeScript types are being used correctly:

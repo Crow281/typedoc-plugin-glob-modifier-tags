@@ -98,7 +98,10 @@ and create a folder called
 "{project}/packages/some-package",
 extracting the unscoped name.
 
-2. You will probably want to modify the new package's README.md file
+2. The script will copy whatever was stored to "{project}/LICENSE"
+   to the new package. Modify it if you need to.
+
+3. You will probably want to modify the new package's README.md file
    according to your needs, such as
    expanding the Introduction section in the beginning
    and appending Demo and Example sections to the end.
@@ -109,7 +112,7 @@ extracting the unscoped name.
    to point to the package's specific page, you will
    need to set that yourself.
 
-3. Now you will want to go open your repository's copy of
+4. Now you will want to go open your repository's copy of
    [package.json](https://docs.npmjs.com/creating-a-package-json-file).
 
 The add-package script will setup the basics,
